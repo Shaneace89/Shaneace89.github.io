@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import TrackWeather from './TrackWeather';
 
 const STORAGE_KEY = 'motocross-lap-timer';
 
@@ -7,6 +8,7 @@ function createInitialTimer() {
     racerName: '',
     elapsedMs: 0,
     startedAt: null,
+    lastLapElapsed: 0,
     laps: [],
   };
 }
@@ -21,11 +23,14 @@ function loadTimer() {
       typeof timer.racerName === 'string' &&
       Number.isFinite(timer.elapsedMs) &&
       timer.elapsedMs >= 0 &&
+      (timer.lastLapElapsed === undefined ||
+        (Number.isFinite(timer.lastLapElapsed) && timer.lastLapElapsed >= 0)) &&
       (timer.startedAt === null ||
         (Number.isFinite(timer.startedAt) && timer.startedAt > 0)) &&
       Array.isArray(timer.laps) &&
       timer.laps.every(
         (lap) =>
+          (lap.racerName === undefined || typeof lap.racerName === 'string') &&
           Number.isFinite(lap.elapsedMs) &&
           lap.elapsedMs >= 0 &&
           Number.isFinite(lap.splitMs) &&
@@ -69,6 +74,12 @@ export default function LapTimerApp() {
   const [storageLoaded, setStorageLoaded] = useState(false);
   const isRunning = timer.startedAt !== null;
   const elapsedMs = getElapsedMs(timer, now);
+  const canEndRacer = isRunning || elapsedMs > 0;
+  const fastestLap = timer.laps.length
+    ? timer.laps.reduce((fastest, lap) =>
+        lap.splitMs < fastest.splitMs ? lap : fastest,
+      )
+    : null;
 
   useEffect(() => {
     const savedState = loadTimer();
@@ -115,13 +126,15 @@ export default function LapTimerApp() {
     const currentTime = Date.now();
     setNow(currentTime);
     const currentElapsed = getElapsedMs(timer, currentTime);
-    const lastLapElapsed = timer.laps.at(-1)?.elapsedMs ?? 0;
+    const lastLapElapsed = timer.lastLapElapsed ?? 0;
 
     updateTimer({
       ...timer,
+      lastLapElapsed: currentElapsed,
       laps: [
         ...timer.laps,
         {
+          racerName: timer.racerName.trim(),
           elapsedMs: currentElapsed,
           splitMs: currentElapsed - lastLapElapsed,
         },
@@ -137,25 +150,46 @@ export default function LapTimerApp() {
     });
   };
 
+  const handleEndRacer = () => {
+    const currentTime = Date.now();
+    setNow(currentTime);
+    const currentElapsed = getElapsedMs(timer, currentTime);
+    const lastLapElapsed = timer.lastLapElapsed ?? 0;
+
+    updateTimer({
+      ...createInitialTimer(),
+      racerName: timer.racerName,
+      laps:
+        currentElapsed > 0
+          ? [
+              ...timer.laps,
+              {
+                racerName: timer.racerName.trim(),
+                elapsedMs: currentElapsed,
+                splitMs: currentElapsed - lastLapElapsed,
+              },
+            ]
+          : timer.laps,
+    });
+  };
+
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-8 font-sans text-slate-900">
-      <section className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <header className="bg-slate-900 px-6 py-5 text-white">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="text-xl font-bold">Motocross Lap Timer</h1>
-              <p className="mt-1 text-sm text-slate-300">
-                Your timer and laps are saved on this device.
-              </p>
-            </div>
-          </div>
+    <main className="px-6 pb-16 pt-8 text-gray-200">
+      <section className="mx-auto max-w-2xl overflow-hidden rounded-lg border border-white/10 bg-slate-800/95 shadow-2xl">
+        <header className="border-b border-white/10 px-6 py-6">
+          <h1 className="font-[Raleway] text-2xl font-bold uppercase tracking-widest text-white">
+            Motocross Lap Timer
+          </h1>
+          <p className="mt-2 text-sm text-gray-400">
+            Your timer and laps are saved on this device.
+          </p>
         </header>
 
-        <div className="space-y-6 p-6">
+        <div className="space-y-4 p-6">
           <div>
             <label
               htmlFor="racer-name"
-              className="mb-1 block text-xs font-bold uppercase text-slate-600"
+              className="mb-2 block font-[Raleway] text-xs font-bold uppercase tracking-widest text-gray-300"
             >
               Racer&apos;s name
             </label>
@@ -170,33 +204,35 @@ export default function LapTimerApp() {
                   racerName: event.target.value,
                 })
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full rounded-lg border border-white/10 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder-gray-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/30"
             />
           </div>
 
+          <TrackWeather />
+
           <section
-            className="rounded-xl bg-slate-950 px-4 py-6 text-center text-white"
+            className="rounded-lg border border-white/10 bg-slate-950 px-4 py-5 text-center text-white shadow-inner sm:py-6"
             aria-label="Lap timer"
           >
-            <p className="text-sm font-semibold text-slate-300">
+            <p className="font-[Raleway] text-sm font-bold uppercase tracking-widest text-gray-300">
               {timer.racerName.trim() || 'Ready to ride'}
             </p>
-            <p className="mt-2 font-mono text-5xl font-bold tabular-nums tracking-tight">
+            <p className="mt-2 font-mono text-5xl font-bold tabular-nums tracking-tight sm:text-6xl">
               {formatTime(elapsedMs)}
             </p>
-            <p className="mt-2 text-xs uppercase tracking-widest text-slate-400">
+            <p className="mt-2 font-[Raleway] text-xs font-bold uppercase tracking-widest text-indigo-300">
               {isRunning ? 'Timer running' : 'Timer paused'}
             </p>
           </section>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <button
               type="button"
               onClick={handleStartPause}
               className={`rounded-lg px-3 py-3 text-sm font-bold text-white transition ${
                 isRunning
-                  ? 'bg-amber-500 hover:bg-amber-600'
-                  : 'bg-emerald-600 hover:bg-emerald-700'
+                  ? 'bg-amber-600 hover:bg-amber-500'
+                  : 'border border-indigo-400/40 bg-indigo-600 hover:bg-indigo-500'
               }`}
             >
               {isRunning ? 'Pause' : 'Start'}
@@ -205,55 +241,87 @@ export default function LapTimerApp() {
               type="button"
               onClick={handleLap}
               disabled={!isRunning}
-              className="rounded-lg bg-sky-600 px-3 py-3 text-sm font-bold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-sky-400/40 bg-sky-700 px-3 py-3 text-sm font-bold text-white transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Lap
             </button>
             <button
               type="button"
+              onClick={handleEndRacer}
+              disabled={!canEndRacer}
+              className="rounded-lg border border-indigo-400/40 bg-indigo-700 px-3 py-3 text-sm font-bold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              End Racer
+            </button>
+            <button
+              type="button"
               onClick={handleReset}
               disabled={elapsedMs === 0 && timer.laps.length === 0 && !isRunning}
-              className="rounded-lg bg-slate-200 px-3 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-white/10 bg-slate-700 px-3 py-3 text-sm font-bold text-gray-200 transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Reset
             </button>
           </div>
 
           {storageError && (
-            <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            <p role="alert" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
               {storageError}
             </p>
           )}
 
           <section aria-labelledby="laps-heading">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2">
-              <h2 id="laps-heading" className="font-bold">Lap times</h2>
-              <span className="text-xs text-slate-500">{timer.laps.length} laps</span>
+            <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-2">
+              <h2 id="laps-heading" className="font-[Raleway] text-sm font-bold uppercase tracking-widest text-white">
+                Lap times
+              </h2>
+              <span className="text-xs text-gray-400">{timer.laps.length} laps</span>
             </div>
             {timer.laps.length === 0 ? (
-              <p className="py-2 text-sm text-slate-500">
+              <p className="py-3 text-sm text-gray-400">
                 Start the timer, then tap Lap to record a lap.
               </p>
             ) : (
-              <ol className="max-h-64 divide-y divide-slate-100 overflow-y-auto">
-                {timer.laps
-                  .map((lap, index) => ({ ...lap, number: index + 1 }))
-                  .reverse()
-                  .map((lap) => (
-                    <li
-                      key={lap.number}
-                      className="flex items-center justify-between py-3 text-sm"
-                    >
-                      <span className="font-semibold text-slate-700">Lap {lap.number}</span>
-                      <span className="flex gap-4 font-mono tabular-nums">
-                        <span className="text-slate-500">{formatTime(lap.splitMs)}</span>
-                        <span className="font-bold text-slate-900">
-                          {formatTime(lap.elapsedMs)}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-              </ol>
+              <div>
+                <div className="grid grid-cols-[minmax(0,1fr)_88px_88px] gap-2 border-b border-white/10 pb-1.5 font-[Raleway] text-[10px] font-bold uppercase tracking-widest text-gray-500 sm:grid-cols-[minmax(0,1fr)_110px_110px]">
+                  <span>Racer / lap</span>
+                  <span className="text-right">Split</span>
+                  <span className="text-right">Total</span>
+                </div>
+                <ol className="max-h-64 divide-y divide-white/5 overflow-y-auto">
+                  {timer.laps
+                    .map((lap, index) => ({ ...lap, number: index + 1 }))
+                    .reverse()
+                    .map((lap) => {
+                      const isFastest = lap.splitMs === fastestLap?.splitMs;
+                      return (
+                        <li
+                          key={lap.number}
+                          className="grid grid-cols-[minmax(0,1fr)_88px_88px] items-center gap-2 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_110px_110px]"
+                        >
+                          <span className="min-w-0 truncate font-semibold text-gray-200">
+                            {lap.racerName || timer.racerName.trim() || 'Racer'}
+                            <span className="ml-1 text-gray-500">· Lap {lap.number}</span>
+                            {isFastest && (
+                              <span className="ml-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+                                Fastest
+                              </span>
+                            )}
+                          </span>
+                          <span
+                            className={`text-right font-mono tabular-nums ${
+                              isFastest ? 'font-bold text-emerald-300' : 'text-gray-400'
+                            }`}
+                          >
+                            {formatTime(lap.splitMs)}
+                          </span>
+                          <span className="text-right font-mono font-bold tabular-nums text-white">
+                            {formatTime(lap.elapsedMs)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                </ol>
+              </div>
             )}
           </section>
         </div>
