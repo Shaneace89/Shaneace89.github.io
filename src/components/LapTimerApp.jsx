@@ -302,7 +302,7 @@ export default function LapTimerApp() {
                             {lap.racerName || timer.racerName.trim() || 'Racer'}
                             <span className="ml-1 text-gray-500">· Lap {lap.number}</span>
                             {isFastest && (
-                              <span className="ml-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+                              <span className="ml-2 hidden rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 sm:inline-flex">
                                 Fastest
                               </span>
                             )}
