@@ -3,20 +3,23 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Professional Development Plan | Shane Fleming">
-  <main class="bg-slate-800/95 py-32 mt-10 [clip-path:polygon(0_4vw,100%_0,100%_100%,0_calc(100%-4vw))]">
-    <div class="max-w-3xl mx-auto px-6">
-      <header class="mb-12 border-b-2 border-indigo-500/30 pb-8">
+  <main>
+    <header class="max-w-3xl mx-auto px-6 pt-40 pb-20">
+      <div class="border-b-2 border-indigo-500/30 pb-8">
         <h1 class="font-[Raleway] font-bold text-4xl leading-tight text-white mb-6">
           Professional Development Plan
         </h1>
-        <div class="bg-slate-900/50 p-6 rounded-lg border border-white/10 text-sm font-[Raleway] tracking-wider leading-relaxed text-indigo-200">
+      </div>
+    </header>
+
+    <section class="bg-slate-800/95 pt-[8vw] pb-[10vw] mt-8 [clip-path:polygon(0_4vw,100%_0,100%_100%,0_100%)]">
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="bg-slate-900/50 p-6 rounded-lg border border-white/10 text-sm font-[Raleway] tracking-wider leading-relaxed text-indigo-200 mb-8">
           <p><strong>Program:</strong> Master of Arts in Technical Communication (MATC)</p>
           <p><strong>Career Goal:</strong> Teach at the university level</p>
           <p><strong>Milestones:</strong> Thesis underway by Fall 2027; graduate in Fall 2028; apply to PhD programs for a 2029 start</p>
         </div>
-      </header>
-
-      <article class="font-[Source_Sans_Pro] text-lg text-gray-300 leading-loose space-y-8">
+        <article class="font-[Source_Sans_Pro] text-lg text-gray-300 leading-loose space-y-8">
         <p>
           It is kind of funny to look back at when I started college as a business major. I had no idea what path I wanted to take. As my interest in problem-solving grew, so did my hunger for more complex issues. This led me to change majors to Computer Science with a minor in Mathematics. The skill sets and connections that I gained in those years brought me to the research center that I work at now. Over the last decade, I have honed my technical abilities, but while doing so, I noticed a void in the technical field. There were dozens of equally, if not better, qualified candidates applying for the same jobs, yet what stood out was my ability to articulate the issues and record the processes for fixing them. This led me to change my major to Integrated Studies with a minor in Writing. I wanted to do more than just fix the problem; I wanted to document the process and ensure it was repeatable by others.
         </p>
@@ -74,7 +77,8 @@ import Layout from '../layouts/Layout.astro';
             By Fall 2028, I plan to be applying to PhD programs for a 2029 start. I have already started researching programs, with the main priority of finding one that allows me to continue working at Texas State University.
           </p>
         </section>
-      </article>
-    </div>
+        </article>
+      </div>
+    </section>
   </main>
 </Layout>

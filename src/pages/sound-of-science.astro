@@ -4,25 +4,23 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout title="The Sound of Science | Shane Fleming">
   
-  <!-- Article Wrapper (Matches your site's angled aesthetic) -->
-  <main class="bg-slate-800/95 py-32 mt-10 [clip-path:polygon(0_4vw,100%_0,100%_100%,0_calc(100%-4vw))]">
-    <div class="max-w-3xl mx-auto px-6">
-      
-      <!-- Article Header -->
-      <header class="mb-16 border-b-2 border-indigo-500/30 pb-8">
+  <main>
+    <header class="max-w-3xl mx-auto px-6 pt-40 pb-20">
+      <div class="border-b-2 border-indigo-500/30 pb-8">
         <h1 class="font-[Raleway] font-bold text-4xl leading-tight text-white mb-6">
           The Sound of Science: How Modern Physics is Building Rocky's Xenonite
         </h1>
-        
-        <!-- Metadata Block -->
-        <div class="bg-slate-900/50 p-6 rounded-lg border border-white/10 text-sm font-[Raleway] tracking-wider leading-relaxed text-indigo-200">
-          <p><strong>Course:</strong> ENG 3313 Scientific Writing</p>
-          <p><strong>Purpose:</strong> Using Project Hail Mary to bridge the gap between science fiction and the reality of advanced 3D printing</p>
-          <p><strong>Audience:</strong> Academic faculty and science fiction enthusiasts</p>
-          <p><strong>Role:</strong> Sole writer, researcher, and designer</p>
-        </div>
-      </header>
+      </div>
+    </header>
 
+    <section class="bg-slate-800/95 pt-[8vw] pb-[10vw] mt-8 [clip-path:polygon(0_4vw,100%_0,100%_100%,0_100%)]">
+      <div class="max-w-3xl mx-auto px-6">
+      <div class="bg-slate-900/50 p-6 rounded-lg border border-white/10 text-sm font-[Raleway] tracking-wider leading-relaxed text-indigo-200 mb-8">
+        <p><strong>Course:</strong> ENG 3313 Scientific Writing</p>
+        <p><strong>Purpose:</strong> Using Project Hail Mary to bridge the gap between science fiction and the reality of advanced 3D printing</p>
+        <p><strong>Audience:</strong> Academic faculty and science fiction enthusiasts</p>
+        <p><strong>Role:</strong> Sole writer, researcher, and designer</p>
+      </div>
       <!-- Article Body -->
       <article class="font-[Source_Sans_Pro] text-lg text-gray-300 leading-loose space-y-8">
         
@@ -120,7 +118,8 @@ import Layout from '../layouts/Layout.astro';
         </ul>
       </section>
 
-    </div>
+      </div>
+    </section>
   </main>
 
 </Layout>
